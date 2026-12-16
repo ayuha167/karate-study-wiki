@@ -1,0 +1,94 @@
+name: Deploy MkDocs to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs Material
+        run: pip install mkdocs-material
+
+      - name: Prepare docs directory
+        run: |
+          python3 - <<'EOF'
+          import os, re, shutil
+          from pathlib import Path
+
+          src = Path(".")
+          dst = Path("_docs")
+          if dst.exists():
+              shutil.rmtree(dst)
+          dst.mkdir()
+
+          ignore_dirs = {".git", ".github", "_docs", "site"}
+
+          for path in src.rglob("*.md"):
+              if any(part in ignore_dirs for part in path.parts):
+                  continue
+              rel = path.relative_to(src)
+              target_rel = rel.with_name("index.md") if rel.name == "README.md" else rel
+              target = dst / target_rel
+              target.parent.mkdir(parents=True, exist_ok=True)
+              text = path.read_text(encoding="utf-8")
+              # Convert README.md links to index.md for MkDocs
+              text = re.sub(r'(\]\([^)]*?)README\.md(\))', r'\1index.md\2', text)
+              # Convert GitHub alerts (> [!NOTE] etc.) to MkDocs admonitions
+              lines = text.splitlines()
+              out = []
+              i = 0
+              while i < len(lines):
+                  m = re.match(r'^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$', lines[i])
+                  if m:
+                      kind = m.group(1).lower()
+                      out.append(f'!!! {kind}')
+                      i += 1
+                      while i < len(lines) and lines[i].startswith('>'):
+                          content = re.sub(r'^>\s?', '', lines[i])
+                          out.append(f'    {content}')
+                          i += 1
+                  else:
+                      out.append(lines[i])
+                      i += 1
+              target.write_text("\n".join(out) + "\n", encoding="utf-8")
+          EOF
+
+      - name: Build site
+        run: mkdocs build --site-dir site
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
