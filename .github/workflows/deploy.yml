@@ -42,6 +42,9 @@ jobs:
               shutil.rmtree(dst)
           dst.mkdir()
 
+          if (src / "stylesheets").exists():
+              shutil.copytree(src / "stylesheets", dst / "stylesheets")
+
           ignore_dirs = {".git", ".github", "_docs", "site"}
 
           for path in src.rglob("*.md"):
