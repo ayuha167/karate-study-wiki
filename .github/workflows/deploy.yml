@@ -48,8 +48,8 @@ jobs:
               if any(part in ignore_dirs for part in path.parts):
                   continue
               rel = path.relative_to(src)
-              # Skip root README.md (harness/repo overview) on the public website
-              if rel == Path("README.md"):
+              # Skip root README.md and AGENTS.md (harness/repo overview) on the public website
+              if rel in {Path("README.md"), Path("AGENTS.md")}:
                   continue
               # Use 01_概要/README.md as the landing page (index.md)
               if rel == Path("01_概要/README.md"):
