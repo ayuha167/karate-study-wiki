@@ -70,7 +70,7 @@ jobs:
               # Remove redundant back-to-top link on the landing page itself
               if target_rel == Path("index.md"):
                   text = re.sub(r'\n---\n\n← \[空手考察 wiki トップへ\]\(\.\./index\.md\)\s*$', '\n', text)
-                  text += "\n---\n\n## コンテンツ\n\n- [02_歴史](02_歴史/index.md) — 空手史の前提知識、起源、那覇手と首里手、立ち方と世代の変遷、空手の定義\n- [03_形の考察](03_形の考察/index.md) — 各形の解裁・比較・ルーツに関する考察\n- [04_具体的な形のコツ](04_具体的な形のコツ/index.md) — 剛柔流の身体操作と各形の動作ポイント\n"
+                  text += "\n---\n\n## コンテンツ\n\nこのwikiでは、大きく分けて以下のコンテンツがあります。  \nwiki 方式ですので、お好きなものをご覧ください。\n\n- [02_歴史](02_歴史/index.md) — 空手史の前提知識、起源、那覇手と首里手、立ち方と世代の変遷、空手の定義\n- [03_形の考察](03_形の考察/index.md) — 各形の解裁・比較・ルーツに関する考察\n- [04_具体的な形のコツ](04_具体的な形のコツ/index.md) — 剛柔流の身体操作と各形の動作ポイント\n"
               # Convert GitHub alerts (> [!NOTE] etc.) to MkDocs admonitions
               lines = text.splitlines()
               out = []
