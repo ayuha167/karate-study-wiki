@@ -45,6 +45,9 @@ jobs:
           if (src / "stylesheets").exists():
               shutil.copytree(src / "stylesheets", dst / "stylesheets")
 
+          for html_file in src.glob("google*.html"):
+              shutil.copy2(html_file, dst / html_file.name)
+
           ignore_dirs = {".git", ".github", "_docs", "site"}
 
           for path in src.rglob("*.md"):
