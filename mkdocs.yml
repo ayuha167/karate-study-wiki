@@ -37,6 +37,11 @@ plugins:
   - search:
       lang: ja
 
+extra:
+  analytics:
+    provider: google
+    property: G-EXZVRKSJXM
+
 extra_css:
   - stylesheets/extra.css
 
